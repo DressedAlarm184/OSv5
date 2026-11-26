@@ -1,0 +1,187 @@
+kernel_shell:
+	mov ax, 1
+	mov bx, shell_prompt
+	int 0x80
+
+	mov ax, 4
+	mov bx, input_buffer
+	mov cx, 64
+	int 0x80
+
+	test ax, ax
+	jz kernel_shell
+
+	mov si, input_buffer
+	call scan_for_spaces
+	mov si, input_buffer
+	mov bx, command_table
+.loop:
+	cmp word [bx], 0
+	je .not_found
+	mov di, [bx]
+	call streq
+	jnc .found
+	mov si, input_buffer
+	add bx, 5
+	jmp .loop
+.found:
+	inc cl
+	cmp cl, [bx + 4]
+	jnz .invalid_count
+	jmp word [bx + 2]
+	ret
+.not_found:
+	mov ax, 1
+	mov bx, unknown_cmd_msg
+	int 0x80
+	jmp kernel_shell
+.invalid_count:
+	mov ax, 1
+	mov bx, incorrect_arg_count_msg
+	int 0x80
+	jmp kernel_shell
+
+
+parse_number:
+	xor bx, bx
+	xor cx, cx
+.start:
+	lodsb
+	test al, al
+	jz .done
+	cmp al, '0'
+	jb .invalid
+	cmp al, '9'
+	ja .invalid
+	sub al, '0'
+	movzx ax, al
+	imul bx, bx, 10
+	add bx, ax
+	inc cx
+	jmp .start
+.invalid:
+	stc
+	ret
+.done:
+	test cx, cx
+	jz .invalid
+	clc
+	ret
+
+
+scan_for_spaces:
+	mov cx, 0
+.start:
+	lodsb
+	test al, al
+	jz .done
+	cmp al, 32
+	jnz .start
+	mov byte [si - 1], 0
+	inc cx
+	jmp .start
+.done:
+	ret
+
+
+streq:
+	lodsb
+	scasb
+	jnz .not_equal
+	test al, al
+	jnz streq
+.equal:
+	clc
+	ret
+.not_equal:
+	stc
+	ret
+
+
+
+builtin_run:
+	call parse_number
+	jc .invalid_syntax
+	mov di, bx
+	call parse_number
+	jc .invalid_syntax
+
+	mov cx, bx
+	mov bx, di
+	mov dx, 0x4000
+	mov ax, 2
+	int 0x80
+
+	test ax, ax
+	jnz .read_error
+
+	pushad
+	pushf
+	mov [kernel_sp], sp
+	fninit
+	jmp 0x4000
+
+.read_error:
+	mov ax, 1
+	mov bx, disk_err_msg
+	int 0x80
+	jmp kernel_shell
+.invalid_syntax:
+	mov ax, 1
+	mov bx, bad_argument_msg
+	int 0x80
+	jmp kernel_shell
+
+
+
+builtin_halt:
+	mov dx, 0x604
+	mov ax, 0x2000
+	out dx, ax
+
+	mov ax, 1
+	mov bx, halt_msg
+	int 0x80
+
+.halt:
+	cli
+	hlt
+	jmp .halt
+
+
+
+builtin_clear:
+	mov ax, 7
+	xor bx, bx
+	int 0x80
+	jmp kernel_shell
+
+
+
+builtin_help:
+	mov ax, 1
+	mov bx, help_document
+	int 0x80
+	jmp kernel_shell
+
+
+
+cmd_run db "run", 0
+cmd_clear db "clear", 0
+cmd_halt db "halt", 0
+cmd_help db "help", 0
+
+command_table:
+	dw cmd_run
+	dw builtin_run
+	db 3
+	dw cmd_halt
+	dw builtin_halt
+	db 1
+	dw cmd_clear
+	dw builtin_clear
+	db 1
+	dw cmd_help
+	dw builtin_help
+	db 1
+	dw 0

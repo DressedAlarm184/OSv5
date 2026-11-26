@@ -1,0 +1,61 @@
+org 0
+bits 16
+
+mov [boot_drive], dl
+
+cli
+mov word [fs:0x80 * 4], syscall_handler
+mov word [fs:0x80 * 4 + 2], cs
+sti
+
+mov eax, cr0
+and eax, ~(1 << 2)
+or  eax,  (1 << 5)
+mov cr0, eax
+
+mov ax, 7
+xor bx, bx
+int 0x80
+
+mov ax, 1
+mov bx, welcome_msg
+int 0x80
+
+%include "commands.asm"
+%include "syscalls.asm"
+
+
+; --- DATA SECTION ---
+
+align 4
+disk_packet:
+	db 0x10
+	db 0
+	dw 0
+	dw 0
+	dw 0x1000
+	dq 0
+
+kernel_sp dw 0
+boot_drive db 0
+input_buffer times 64 db 0
+halt_msg db "System halted!", 13, 10, 0
+shell_prompt db "> ", 0
+disk_err_msg db "Disk error!", 13, 10, 0
+
+unknown_cmd_msg db "Unknown command!", 13, 10, 0
+bad_argument_msg db "Invalid command argument!", 13, 10, 0
+incorrect_arg_count_msg db "Incorrect argument count!", 13, 10, 0
+
+help_document:
+	db " * help  - show this very help message", 13, 10
+	db " * run   - run software located on the disk", 13, 10
+	db " * clear - wipe the screen clean", 13, 10
+	db " * halt  - shut down or halt the machine", 13, 10
+	db 0
+
+welcome_msg:
+	db "Welcome to DressedAlarm184's operating system!", 13, 10
+	db "Use the 'help' command for a list of available commands.", 13, 10
+	db 13, 10
+	db 0

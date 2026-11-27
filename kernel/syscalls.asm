@@ -144,12 +144,27 @@ syscall_change_mode:
 	ret
 
 
+syscall_sleep:
+	test bx, bx
+	jz .done
+	mov ah, 0x86
+	movzx ebx, bx
+	imul ebx, ebx, 1000
+	mov dx, bx
+	shr ebx, 16
+	mov cx, bx
+	int 0x15
+.done:
+	xor ax, ax
+	ret
+
+
 syscall_handler:
 	cld
 	pushad
 	mov bp, sp
 	sti
-	cmp ax, 8
+	cmp ax, 9
 	jae .invalid
 	push bx
 	mov bx, ax
@@ -176,3 +191,4 @@ syscall_table:
 	dw syscall_write_char
 	dw syscall_read_char
 	dw syscall_change_mode
+	dw syscall_sleep

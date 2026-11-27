@@ -231,8 +231,6 @@ builtin_optic:
 	cmp di, 512
 	jae .edit_loop_done
 
-	mov byte [0x4000 + di], 13
-	inc di
 	mov byte [0x4000 + di], 10
 	inc di
 

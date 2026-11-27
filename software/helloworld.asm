@@ -8,4 +8,4 @@ int 0x80
 xor ax, ax
 int 0x80
 
-hello db "Hello, World!", 13, 10, 0
+hello db "Hello, World!", 10, 0

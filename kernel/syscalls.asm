@@ -95,8 +95,6 @@ syscall_read_string:
 .enter:
 	mov ah, 0x0E
 	mov bx, 0x0007
-	mov al, 13
-	int 0x10
 	mov al, 10
 	int 0x10
 .done:

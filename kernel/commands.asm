@@ -105,9 +105,22 @@ builtin_run:
 	mov di, bx
 	call parse_number
 	jc .invalid_syntax
+	test bx, bx
+	jz .invalid_syntax
+	cmp bx, 40
+	ja .invalid_syntax
 
-	mov cx, bx
-	mov bx, di
+	push di
+	push bx
+
+	cld
+	xor eax, eax
+	mov cx, 5120
+	mov di, 0x4000
+	rep stosd
+
+	pop cx
+	pop bx
 	mov dx, 0x4000
 	mov ax, 2
 	int 0x80
@@ -117,6 +130,18 @@ builtin_run:
 
 	pushad
 	pushf
+
+	xor eax, eax
+	movzx ebx, bx
+	xor ecx, ecx
+	xor edx, edx
+	xor esi, esi
+	xor edi, edi
+	xor ebp, ebp
+
+	push word 0x0202
+	popf
+
 	mov [kernel_sp], sp
 	fninit
 	jmp 0x4000

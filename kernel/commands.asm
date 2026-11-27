@@ -4,16 +4,16 @@ kernel_shell:
 	int 0x80
 
 	mov ax, 4
-	mov bx, input_buffer
+	mov bx, 0x8000
 	mov cx, 64
 	int 0x80
 
 	test ax, ax
 	jz kernel_shell
 
-	mov si, input_buffer
+	mov si, 0x8000
 	call scan_for_spaces
-	mov si, input_buffer
+	mov si, 0x8000
 	mov bx, command_table
 .loop:
 	cmp word [bx], 0
@@ -21,7 +21,7 @@ kernel_shell:
 	mov di, [bx]
 	call streq
 	jnc .found
-	mov si, input_buffer
+	mov si, 0x8000
 	add bx, 5
 	jmp .loop
 .found:

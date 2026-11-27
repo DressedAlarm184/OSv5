@@ -159,12 +159,21 @@ syscall_sleep:
 	ret
 
 
+syscall_print_quick:
+	push byte 0
+	push ebx
+	mov bx, sp
+	call syscall_write_string
+	add sp, 6
+	ret
+
+
 syscall_handler:
 	cld
 	pushad
 	mov bp, sp
 	sti
-	cmp ax, 9
+	cmp ax, 10
 	jae .invalid
 	push bx
 	mov bx, ax
@@ -192,3 +201,4 @@ syscall_table:
 	dw syscall_read_char
 	dw syscall_change_mode
 	dw syscall_sleep
+	dw syscall_print_quick

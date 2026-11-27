@@ -98,17 +98,31 @@ streq:
 	ret
 
 
+command_disk_error:
+	mov ax, 1
+	mov bx, disk_err_msg
+	int 0x80
+	jmp kernel_shell
+
+
+command_bad_argument:
+	mov ax, 1
+	mov bx, bad_argument_msg
+	int 0x80
+	jmp kernel_shell
+
+
 
 builtin_run:
 	call parse_number
-	jc .invalid_syntax
+	jc command_bad_argument
 	mov di, bx
 	call parse_number
-	jc .invalid_syntax
+	jc command_bad_argument
 	test bx, bx
-	jz .invalid_syntax
+	jz command_bad_argument
 	cmp bx, 40
-	ja .invalid_syntax
+	ja command_bad_argument
 
 	push di
 	push bx
@@ -126,7 +140,7 @@ builtin_run:
 	int 0x80
 
 	test ax, ax
-	jnz .read_error
+	jnz command_disk_error
 
 	pushad
 	pushf
@@ -145,17 +159,6 @@ builtin_run:
 	mov [kernel_sp], sp
 	fninit
 	jmp 0x4000
-
-.read_error:
-	mov ax, 1
-	mov bx, disk_err_msg
-	int 0x80
-	jmp kernel_shell
-.invalid_syntax:
-	mov ax, 1
-	mov bx, bad_argument_msg
-	int 0x80
-	jmp kernel_shell
 
 
 

@@ -1,4 +1,11 @@
 syscall_exit:
+	mov ah, 0x0F
+	int 0x10
+	cmp al, 3
+	jz .skip_reset_mode
+	xor bx, bx
+	call syscall_change_mode
+.skip_reset_mode:
 	mov sp, [kernel_sp]
 	popf
 	popad
@@ -142,7 +149,7 @@ syscall_handler:
 	pushad
 	mov bp, sp
 	sti
-	cmp ax, 9
+	cmp ax, 8
 	jae .invalid
 	push bx
 	mov bx, ax

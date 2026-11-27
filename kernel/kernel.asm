@@ -42,6 +42,7 @@ input_buffer times 64 db 0
 halt_msg db "System halted!", 13, 10, 0
 shell_prompt db "> ", 0
 disk_err_msg db "Disk error!", 13, 10, 0
+sector_zeroed_msg db "Sector has been zeroed!", 13, 10, 0
 
 unknown_cmd_msg db "Unknown command!", 13, 10, 0
 bad_argument_msg db "Invalid command argument!", 13, 10, 0
@@ -49,6 +50,7 @@ incorrect_arg_count_msg db "Incorrect argument count!", 13, 10, 0
 
 help_document:
 	db " * help  - show this very help message", 13, 10
+	db " * optic - basic disk sector editor", 13, 10
 	db " * run   - run software located on the disk", 13, 10
 	db " * clear - wipe the screen clean", 13, 10
 	db " * halt  - shut down or halt the machine", 13, 10

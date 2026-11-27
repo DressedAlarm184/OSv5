@@ -194,10 +194,99 @@ builtin_help:
 
 
 
+builtin_optic:
+	call parse_number
+	jc command_bad_argument
+	mov di, bx
+	cmp byte [si + 1], 0
+	jnz command_bad_argument
+
+	push di
+	xor eax, eax
+	mov cx, 150
+	mov di, 0x4000
+	rep stosd
+	pop di
+
+	cmp byte [si], 'v'
+	jz .view_mode
+	cmp byte [si], 'e'
+	jz .edit_mode
+	cmp byte [si], 'z'
+	jz .save_buffer
+
+	jmp command_bad_argument
+
+.view_mode:
+	mov ax, 2
+	mov bx, di
+	mov cx, 1
+	mov dx, 0x4000
+	int 0x80
+	test ax, ax
+	jnz command_disk_error
+
+	mov ax, 1
+	mov bx, 0x4000
+	int 0x80
+
+	jmp kernel_shell
+.edit_mode:
+	push di
+	xor di, di
+.edit_loop:
+	mov ax, 4
+	lea bx, [0x4000 + di]
+	mov cx, 73
+	int 0x80
+	add di, ax
+
+	cmp ax, 1
+	jz .check_for_end
+.not_termination_char:
+	cmp di, 512
+	jae .edit_loop_done
+
+	mov byte [0x4000 + di], 13
+	inc di
+	mov byte [0x4000 + di], 10
+	inc di
+
+	cmp di, 512
+	jb .edit_loop
+	jmp .edit_loop_done
+.check_for_end:
+	cmp byte [0x4000 + di - 1], '.'
+	jnz .not_termination_char
+	mov byte [0x4000 + di - 1], 0
+.edit_loop_done:
+	pop di
+
+.save_buffer:
+	mov ax, 3
+	mov bx, di
+	mov cx, 1
+	mov dx, 0x4000
+	int 0x80
+	test ax, ax
+	jnz command_disk_error
+
+	cmp byte [si], 'z'
+	jnz kernel_shell
+
+	mov ax, 1
+	mov bx, sector_zeroed_msg
+	int 0x80
+
+	jmp kernel_shell
+
+
+
+cmd_help db "help", 0
+cmd_optic db "optic", 0
 cmd_run db "run", 0
 cmd_clear db "clear", 0
 cmd_halt db "halt", 0
-cmd_help db "help", 0
 
 command_table:
 	dw cmd_run
@@ -212,4 +301,7 @@ command_table:
 	dw cmd_help
 	dw builtin_help
 	db 1
+	dw cmd_optic
+	dw builtin_optic
+	db 3
 	dw 0

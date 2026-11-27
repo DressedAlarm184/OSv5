@@ -1,0 +1,5 @@
+ * help  - show this list of commands with descriptions
+ * optic - a basic editor for disk sectors for bytes and text
+ * exec  - load and execute software from disk sectors
+ * clear - clear the screen and reset cursor location
+ * halt  - power off the computer or enter permanent sleep

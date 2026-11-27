@@ -6,6 +6,7 @@ build:
 	nasm -f bin -o build/kernel.bin kernel/kernel.asm -Ikernel
 	cat build/boot.bin build/kernel.bin > build/os.img
 	truncate -s 64K build/os.img
+	dd if=assets/help.txt of=build/os.img bs=512 seek=16 conv=notrunc &>/dev/null
 
 run:
 	#!/bin/bash

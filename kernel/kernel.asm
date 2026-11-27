@@ -92,14 +92,6 @@ incorrect_arg_count_msg db "Incorrect argument count!", 10, 0
 old_int10_off dw 0
 old_int10_seg dw 0
 
-help_document:
-	db " * help  - show this very help message", 10
-	db " * optic - basic disk sector editor", 10
-	db " * exec  - exec software located on the disk", 10
-	db " * clear - wipe the screen clean", 10
-	db " * halt  - shut down or halt the machine", 10
-	db 0
-
 welcome_msg:
 	db "Welcome to DressedAlarm184's operating system!", 10
 	db "Use the 'help' command for a list of available commands.", 10

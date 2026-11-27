@@ -171,8 +171,15 @@ builtin_clear:
 
 
 builtin_help:
+	mov ax, 2
+	mov bx, 16
+	mov cx, 1
+	mov dx, 0x4000
+	int 0x80
+	test ax, ax
+	jnz command_disk_error
 	mov ax, 1
-	mov bx, help_document
+	mov bx, 0x4000
 	int 0x80
 	jmp kernel_shell
 

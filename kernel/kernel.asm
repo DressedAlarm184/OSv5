@@ -25,6 +25,28 @@ int 0x80
 %include "syscalls.asm"
 
 
+; --- PROGRAM RUNNER ---
+
+execute_program:
+	pushad
+	pushf
+
+	xor eax, eax
+	movzx ebx, bx
+	xor ecx, ecx
+	xor edx, edx
+	xor esi, esi
+	xor edi, edi
+	xor ebp, ebp
+
+	push word 0x0202
+	popf
+
+	mov [kernel_sp], sp
+	fninit
+	jmp 0x4000
+
+
 ; --- DATA SECTION ---
 
 align 4
@@ -50,7 +72,7 @@ incorrect_arg_count_msg db "Incorrect argument count!", 13, 10, 0
 help_document:
 	db " * help  - show this very help message", 13, 10
 	db " * optic - basic disk sector editor", 13, 10
-	db " * run   - run software located on the disk", 13, 10
+	db " * exec  - exec software located on the disk", 13, 10
 	db " * clear - wipe the screen clean", 13, 10
 	db " * halt  - shut down or halt the machine", 13, 10
 	db 0

@@ -113,7 +113,7 @@ command_bad_argument:
 
 
 
-builtin_run:
+builtin_exec:
 	call parse_number
 	jc command_bad_argument
 	mov di, bx
@@ -142,23 +142,7 @@ builtin_run:
 	test ax, ax
 	jnz command_disk_error
 
-	pushad
-	pushf
-
-	xor eax, eax
-	movzx ebx, bx
-	xor ecx, ecx
-	xor edx, edx
-	xor esi, esi
-	xor edi, edi
-	xor ebp, ebp
-
-	push word 0x0202
-	popf
-
-	mov [kernel_sp], sp
-	fninit
-	jmp 0x4000
+	jmp execute_program
 
 
 
@@ -284,13 +268,13 @@ builtin_optic:
 
 cmd_help db "help", 0
 cmd_optic db "optic", 0
-cmd_run db "run", 0
+cmd_exec db "exec", 0
 cmd_clear db "clear", 0
 cmd_halt db "halt", 0
 
 command_table:
-	dw cmd_run
-	dw builtin_run
+	dw cmd_exec
+	dw builtin_exec
 	db 3
 	dw cmd_halt
 	dw builtin_halt

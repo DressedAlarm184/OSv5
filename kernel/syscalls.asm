@@ -158,11 +158,19 @@ syscall_sleep:
 
 
 syscall_print_quick:
-	push byte 0
-	push ebx
-	mov bx, sp
-	call syscall_write_string
-	add sp, 6
+	mov edx, ebx
+	mov cx, 4
+	mov bx, 0x0007
+.start:
+	mov al, dl
+	test al, al
+	jz .done
+	mov ah, 0x0E
+	int 0x10
+	shr edx, 8
+	loop .start
+.done:
+	xor ax, ax
 	ret
 
 

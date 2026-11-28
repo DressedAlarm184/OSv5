@@ -81,7 +81,6 @@ disk_packet:
 kernel_sp dw 0
 boot_drive db 0
 halt_msg db "System halted!", 10, 0
-shell_prompt db "> ", 0
 disk_err_msg db "Disk error!", 10, 0
 sector_zeroed_msg db "Sector has been zeroed!", 10, 0
 

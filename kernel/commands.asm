@@ -1,6 +1,6 @@
 kernel_shell:
-	mov ax, 1
-	mov bx, shell_prompt
+	mov ax, 9
+	mov ebx, "> "
 	int 0x80
 
 	mov ax, 4
